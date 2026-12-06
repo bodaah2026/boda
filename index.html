@@ -20,10 +20,18 @@
            padding: 24px; text-align: center; font: 18px Georgia, serif; color: #7a6a57;
            background: radial-gradient(120% 80% at 50% 30%, #fbf6ec, #efe3cb); }
   .aviso img { width: 120px; height: 120px; border-radius: 28px; }
+  #cubre { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+           background: radial-gradient(120% 80% at 50% 30%, #fbf6ec, #efe3cb); font: 17px Georgia, serif; color: #7a6a57; transition: opacity .5s; }
+  #cubre img { width: 110px; height: 110px; border-radius: 26px; box-shadow: 0 8px 20px rgb(90 66 30 / .2); }
+  #pista { position: fixed; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 6; display: flex; align-items: center; gap: 12px;
+           padding: 14px 16px; border-radius: 18px; background: #3a2a20; color: #fffaf0; font: 16px/1.35 Georgia, serif; box-shadow: 0 10px 30px rgb(0 0 0 / .3); }
+  #pista img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
+  #pista button { margin-left: auto; border: 0; background: none; color: #e5c77e; font-size: 22px; padding: 4px 6px; }
 </style>
 </head>
 <body>
 <!-- Página de la app de la boda de Ángela y Harry: solo muestra la app (que vive en Google) con el ícono del sello. -->
+<div id="cubre"><img src="icono-180.png" alt="A&amp;H"><div>Abriendo la app de la boda…</div></div>
 <script>
   var APP = "https://script.google.com/macros/s/AKfycbwMfrP8EDJBpUhzuwhevucrtfdUugV2rQVyNlZJfHDpMBk1GxaHKlJ-Rc1wdnToBB2hKA/exec";
   var q = new URLSearchParams(location.search);
@@ -34,7 +42,7 @@
   var i = q.get("i") || leer("ah_i"), n = q.get("n") || leer("ah_n"), prueba = q.get("prueba") || leer("ah_prueba");
   var tel = leer("ah_tel");
   if (!tel) { tel = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); guardar("ah_tel", tel); }
-  if (!i) {
+  if (!i) { document.getElementById("cubre").remove();
     document.write('<div class="aviso"><img src="icono-180.png" alt="A&amp;H"><div>Esta app es solo para los invitados de Ángela y Harry.<br>Ábrela con el enlace personal que te enviamos por WhatsApp.</div></div>');
   } else {
     var url = APP + "?app=1&i=" + encodeURIComponent(i) + "&t=" + encodeURIComponent(tel);
@@ -44,7 +52,19 @@
     var f = document.createElement("iframe");
     f.src = url; f.title = "A&H Boda";
     f.allow = "camera; microphone; clipboard-write; web-share; fullscreen; autoplay";
+    f.onload = function () { var c = document.getElementById("cubre"); c.style.opacity = 0; setTimeout(function () { c.remove(); }, 600); };
     document.body.appendChild(f);
+    // Si llegó desde el botón "Agregar a mi pantalla de inicio" y todavía no está agregada: decir qué tocar
+    var instalada = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+    if (q.get("desde") === "app" && !instalada) {
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      var d = document.createElement("div"); d.id = "pista";
+      d.innerHTML = '<img src="icono-180.png" alt=""><div><b>Último paso:</b> ' + (ios
+        ? 'toca <b>Compartir</b> (el cuadrito con la flecha ⬆️) y elige <b>«Agregar a inicio»</b>.'
+        : 'toca el menú <b>⋮</b> y elige <b>«Agregar a la pantalla principal»</b>.') + '</div><button type="button" aria-label="Cerrar">✕</button>';
+      d.querySelector("button").onclick = function () { d.remove(); };
+      document.body.appendChild(d);
+    }
   }
   // La app avisa qué perfil eligió este teléfono, para no volver a preguntar
   addEventListener("message", function (e) {
