@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A&amp;H Boda</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="A&amp;H Boda">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f3e8d4">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="manifest" href="manifest.json">
+<style>
+  html, body { margin: 0; height: 100%; background: #fbf7ef; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  .aviso { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+           padding: 24px; text-align: center; font: 18px Georgia, serif; color: #7a6a57;
+           background: radial-gradient(120% 80% at 50% 30%, #fbf6ec, #efe3cb); }
+  .aviso img { width: 120px; height: 120px; border-radius: 28px; }
+</style>
+</head>
+<body>
+<!-- Página de la app de la boda de Ángela y Harry: solo muestra la app (que vive en Google) con el ícono del sello. -->
+<script>
+  var APP = "https://script.google.com/macros/s/AKfycbwMfrP8EDJBpUhzuwhevucrtfdUugV2rQVyNlZJfHDpMBk1GxaHKlJ-Rc1wdnToBB2hKA/exec";
+  var q = new URLSearchParams(location.search);
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  // Quién es este teléfono: viene en el enlace la primera vez y se recuerda para cuando se abre desde el ícono
+  ["i", "n", "prueba"].forEach(function (k) { if (q.get(k)) guardar("ah_" + k, q.get(k)); });
+  var i = q.get("i") || leer("ah_i"), n = q.get("n") || leer("ah_n"), prueba = q.get("prueba") || leer("ah_prueba");
+  var tel = leer("ah_tel");
+  if (!tel) { tel = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); guardar("ah_tel", tel); }
+  if (!i) {
+    document.write('<div class="aviso"><img src="icono-180.png" alt="A&amp;H"><div>Esta app es solo para los invitados de Ángela y Harry.<br>Ábrela con el enlace personal que te enviamos por WhatsApp.</div></div>');
+  } else {
+    var url = APP + "?app=1&i=" + encodeURIComponent(i) + "&t=" + encodeURIComponent(tel);
+    if (n) url += "&n=" + encodeURIComponent(n);
+    if (prueba) url += "&prueba=" + encodeURIComponent(prueba);
+    var yo = leer("ah_yo"); if (yo) url += "&yo=" + encodeURIComponent(yo);
+    var f = document.createElement("iframe");
+    f.src = url; f.title = "A&H Boda";
+    f.allow = "camera; microphone; clipboard-write; web-share; fullscreen; autoplay";
+    document.body.appendChild(f);
+  }
+  // La app avisa qué perfil eligió este teléfono, para no volver a preguntar
+  addEventListener("message", function (e) {
+    var d = e.data || {};
+    if (d && d.ah === "perfil" && d.yo) guardar("ah_yo", d.yo);
+  });
+</script>
+</body>
+</html>
